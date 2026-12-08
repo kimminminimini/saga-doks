@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>문예원 글로피아 사가독서</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#23201b;--mu:#7a746a;--ac:#2f6f5e;--ln:#e5e0d6;--c1:#2f6f5e;--c2:#d98e2b;--c3:#5b7fc7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b1f;--card:#2a282e;--tx:#f0ece4;--mu:#a8a296;--ac:#5fb59c;--ln:#3a3740;--c1:#5fb59c;--c2:#e8a94d;--c3:#7f9fe0}}
+:root[data-theme="dark"]{--bg:#1c1b1f;--card:#2a282e;--tx:#f0ece4;--mu:#a8a296;--ac:#5fb59c;--ln:#3a3740;--c1:#5fb59c;--c2:#e8a94d;--c3:#7f9fe0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding-bottom:76px}
+header{padding:16px 16px 8px}header small{color:var(--mu);font-size:12px}header h1{margin:0;font-size:19px}
+main{padding:0 14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:15px;margin:0 0 10px}
+select,input,button{font:inherit;color:var(--tx)}
+select,input{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);margin:3px 0}
+button{border:0;border-radius:10px;padding:8px 12px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:transparent;border:1px solid var(--ln);color:var(--tx)}button.on{background:var(--ac);color:#fff}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.wrap{display:flex;gap:6px;flex-wrap:wrap}
+.mu{color:var(--mu);font-size:13px}.item{padding:10px 0;border-top:1px solid var(--ln)}.item:first-of-type{border-top:0}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:var(--bg);border-radius:12px;padding:10px}.stat b{font-size:20px;display:block}
+.donut{width:140px;height:140px;border-radius:50%;flex:none;display:grid;place-items:center}
+.donut div{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mu)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mu);font-size:12px;padding:6px 0}nav button.on{color:var(--ac);font-weight:700;background:none}
+.bad{color:#c0392b}.ok{color:var(--ac)}.opt{display:block;width:100%;text-align:left;margin:5px 0;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<header><small>문예원 글로피아</small><h1>📚 사가독서</h1></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const CATS=["문학","비문학","교양"],COL={"문학":"var(--c1)","비문학":"var(--c2)","교양":"var(--c3)"},COURSES=["기초과정","심화과정"];
+const T=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,9);
+function seed(){const b=(t,a,c,co,q,o,an)=>({id:uid(),title:t,author:a,cat:c,course:co,qty:3,quiz:q?{q,o,an}:null});
+return{sid:"s1",tab:"home",fcat:"전체",fcourse:"전체",quizBook:null,msg:"",
+students:[{id:"s1",name:"김하늘",grade:"중1",course:"기초과정"},{id:"s2",name:"이서준",grade:"중2",course:"심화과정"},{id:"s3",name:"박지우",grade:"초6",course:"기초과정"}],
+books:[b("어린 왕자","생텍쥐페리","문학","기초과정","어린 왕자가 사는 곳은?",["지구","소행성 B612","화성"],1),
+b("토지 1권","박경리","문학","심화과정","작가는 누구인가?",["박경리","박완서","김유정"],0),
+b("사피엔스","유발 하라리","비문학","심화과정","저자의 국적은?",["영국","이스라엘","미국"],1),
+b("과학 콘서트","정재승","비문학","기초과정","저자의 전공 분야는?",["뇌과학","역사","법학"],0),
+b("논어 이야기","공자","교양","기초과정","논어의 주인공은?",["공자","맹자","노자"],0),
+b("철학 에세이","이진우","교양","심화과정",null,[],0)],
+loans:[],reads:[],att:{},qres:[]}}
+let S;try{S=JSON.parse(localStorage.getItem("saga")||"null")}catch(e){S=null}
+if(!S)S=seed();
+function save(){try{localStorage.setItem("saga",JSON.stringify(S))}catch(e){}}
+const bk=id=>S.books.find(b=>b.id==id)||{title:"(삭제됨)",cat:"교양"};
+const me=()=>S.students.find(s=>s.id==S.sid);
+const stuSel=()=>`<select onchange="S.sid=this.value;go()">${S.students.map(s=>`<option value="${s.id}" ${s.id==S.sid?"selected":""}>${s.name} · ${s.grade} · ${s.course}</option>`).join("")}</select>`;
+function go(t){if(t)S.tab=t;S.msg="";save();render()}
+function avail(b){return b.qty-S.loans.filter(l=>l.bid==b.id&&!l.ret).length}
+const TABS=[["home","📊","현황"],["books","📖","도서"],["loan","🔁","대출반납"],["log","✏️","기록"],["att","✅","출결"],["quiz","❓","퀴즈"]];
+function render(){
+document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join("");
+document.getElementById("app").innerHTML=stuSel()+VIEW[S.tab]()+(S.msg?`<p class="mu">${S.msg}</p>`:"")}
+const VIEW={
+home(){const r=S.reads.filter(x=>x.sid==S.sid),tot=r.length,cnt=c=>r.filter(x=>bk(x.bid).cat==c).length;
+let acc=0,seg=CATS.map(c=>{const p=tot?cnt(c)/tot*100:0,s=`${COL[c]} ${acc}% ${acc+p}%`;acc+=p;return s}).join(",");
+const days=Object.keys(S.att).filter(k=>k.endsWith("_"+S.sid)),ok=days.filter(k=>S.att[k]!="결석").length;
+const qs=S.qres.filter(x=>x.sid==S.sid),avg=qs.length?Math.round(qs.reduce((a,x)=>a+x.score,0)/qs.length):"-";
+const pages=r.reduce((a,x)=>a+(+x.pages||0),0),lo=S.loans.filter(l=>l.sid==S.sid&&!l.ret).length;
+return`<div class="card"><h2>분야별 독서 비율 <span class="mu">(실시간)</span></h2><div class="row">
+<div class="donut" style="background:${tot?`conic-gradient(${seg})`:"var(--ln)"}"><div>총 ${tot}권</div></div>
+<div style="flex:1">${CATS.map(c=>`<div class="item"><span class="dot" style="background:${COL[c]}"></span>${c} <b>${cnt(c)}권</b> <span class="mu">${tot?Math.round(cnt(c)/tot*100):0}%</span></div>`).join("")}</div></div></div>
+<div class="stats"><div class="stat">읽은 책<b>${tot}권</b></div><div class="stat">읽은 쪽수<b>${pages}쪽</b></div><div class="stat">대출 중<b>${lo}권</b></div><div class="stat">퀴즈 평균<b>${avg}${avg=="-"?"":"점"}</b></div><div class="stat">출석률<b>${days.length?Math.round(ok/days.length*100)+"%":"-"}</b></div><div class="stat">퀴즈 응시<b>${qs.length}회</b></div></div>
+<div class="card"><h2>최근 읽은 책</h2>${r.slice(-3).reverse().map(x=>`<div class="item">${bk(x.bid).title} <span class="mu">${x.date}</span></div>`).join("")||'<p class="mu">아직 기록이 없어요.</p>'}</div>`},
+books(){const L=S.books.filter(b=>(S.fcat=="전체"||b.cat==S.fcat)&&(S.fcourse=="전체"||b.course==S.fcourse));
+const chip=(k,v)=>`<button class="${S[k]==v?"on":"g"}" onclick="S.${k}='${v}';go()">${v}</button>`;
+return`<div class="card"><div class="wrap">${["전체",...CATS].map(v=>chip("fcat",v)).join("")}</div><div class="wrap" style="margin-top:6px">${["전체",...COURSES].map(v=>chip("fcourse",v)).join("")}</div></div>
+<div class="card"><h2>도서 ${L.length}권</h2>${L.map(b=>`<div class="item row"><div><b>${b.title}</b><div class="mu">${b.author}</div><span class="tag">${b.cat}</span> <span class="tag">${b.course}</span> <span class="tag">재고 ${avail(b)}/${b.qty}</span>${b.quiz?' <span class="tag">퀴즈</span>':""}</div><button ${avail(b)<1?"disabled":""} onclick="borrow('${b.id}')">대출</button></div>`).join("")}</div>
+<div class="card"><h2>도서 등록</h2><input id="nt" placeholder="제목"><input id="na" placeholder="저자">
+<select id="nc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><select id="nco">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select>
+<input id="nq" type="number" value="1" min="1" placeholder="수량"><input id="qq" placeholder="퀴즈 문제 (선택)"><input id="qa" placeholder="정답"><input id="qb" placeholder="오답 1"><input id="qc" placeholder="오답 2">
+<button onclick="addBook()" style="margin-top:6px">등록</button></div>`},
+loan(){const L=S.loans.filter(l=>l.sid==S.sid).reverse();
+return`<div class="card"><h2>${me().name} 대출 현황</h2>${L.map(l=>{const late=!l.ret&&l.due<T();return`<div class="item row"><div><b>${bk(l.bid).title}</b><div class="mu">대출 ${l.out} · 반납예정 ${l.due}</div><div class="${l.ret?"ok":late?"bad":"mu"}">${l.ret?"반납 "+l.ret:late?"연체 중":"대출 중"}</div></div>${l.ret?"":`<button onclick="ret('${l.id}')">반납</button>`}</div>`}).join("")||'<p class="mu">대출 기록이 없어요. 도서 탭에서 대출하세요.</p>'}</div>`},
+log(){return`<div class="card"><h2>독서 기록 추가</h2><select id="rb">${S.books.map(b=>`<option value="${b.id}">${b.title} (${b.cat})</option>`).join("")}</select>
+<input id="rd" type="date" value="${T()}"><input id="rp" type="number" placeholder="읽은 쪽수"><input id="rn" placeholder="한줄 감상"><button onclick="addRead()" style="margin-top:6px">저장</button></div>
+<div class="card"><h2>언제 무슨 책을 읽었나</h2>${S.reads.filter(x=>x.sid==S.sid).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="item"><b>${bk(x.bid).title}</b> <span class="tag">${bk(x.bid).cat}</span><div class="mu">${x.date} · ${x.pages||0}쪽</div>${x.note?`<div>${x.note}</div>`:""}</div>`).join("")||'<p class="mu">기록이 없어요.</p>'}</div>`},
+att(){const d=T();return`<div class="card"><h2>오늘(${d}) 출결</h2>${S.students.map(s=>{const v=S.att[d+"_"+s.id];return`<div class="item row"><span>${s.name}</span><div class="wrap">${["출석","지각","결석"].map(o=>`<button class="${v==o?"on":"g"}" onclick="S.att['${d}_${s.id}']='${o}';go()">${o}</button>`).join("")}</div></div>`}).join("")}</div>
+<div class="card"><h2>${me().name} 출결 기록</h2>${Object.keys(S.att).filter(k=>k.endsWith("_"+S.sid)).sort().reverse().map(k=>`<div class="item row"><span>${k.split("_")[0]}</span><b>${S.att[k]}</b></div>`).join("")||'<p class="mu">기록이 없어요.</p>'}</div>`},
+quiz(){const q=S.books.find(b=>b.id==S.quizBook);
+if(q&&q.quiz){const o=q.quiz.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+return`<div class="card"><h2>${q.title}</h2><p>${q.quiz.q}</p>${o.map(([t,i])=>`<button class="opt" onclick="answer('${q.id}',${i})">${t}</button>`).join("")}<button class="g" onclick="S.quizBook=null;go()">목록으로</button></div>`}
+return`<div class="card"><h2>책별 퀴즈</h2>${S.books.filter(b=>b.quiz).map(b=>{const r=S.qres.filter(x=>x.sid==S.sid&&x.bid==b.id).pop();return`<div class="item row"><div><b>${b.title}</b><div class="mu">${r?"최근 "+r.score+"점":"미응시"}</div></div><button onclick="S.quizBook='${b.id}';go()">풀기</button></div>`}).join("")}</div>
+<div class="card"><h2>${me().name} 퀴즈 결과</h2>${S.qres.filter(x=>x.sid==S.sid).reverse().map(x=>`<div class="item row"><span>${bk(x.bid).title}</span><b class="${x.score?"ok":"bad"}">${x.score}점 <span class="mu">${x.date}</span></b></div>`).join("")||'<p class="mu">응시 기록이 없어요.</p>'}</div>`}};
+function borrow(id){const b=bk(id);if(avail(b)<1)return;const d=new Date();d.setDate(d.getDate()+14);
+S.loans.push({id:uid(),sid:S.sid,bid:id,out:T(),due:d.toISOString().slice(0,10),ret:null});go("loan");S.msg="";}
+function ret(id){const l=S.loans.find(x=>x.id==id);l.ret=T();go()}
+function addRead(){const v=i=>document.getElementById(i).value;S.reads.push({id:uid(),sid:S.sid,bid:v("rb"),date:v("rd")||T(),pages:v("rp"),note:v("rn")});go();S.msg="저장했어요. 현황 탭에서 비율을 확인하세요.";render()}
+function addBook(){const v=i=>document.getElementById(i).value.trim();if(!v("nt")){S.msg="제목을 입력하세요.";render();return}
+const quiz=v("qq")&&v("qa")?{q:v("qq"),o:[v("qa"),v("qb")||"오답 1",v("qc")||"오답 2"],an:0}:null;
+S.books.push({id:uid(),title:v("nt"),author:v("na"),cat:v("nc"),course:v("nco"),qty:+v("nq")||1,quiz});go();S.msg="도서를 등록했어요.";render()}
+function answer(id,i){const b=bk(id),ok=i==b.quiz.an;S.qres.push({sid:S.sid,bid:id,score:ok?100:0,date:T()});S.quizBook=null;go();S.msg=ok?"정답이에요! 100점":"아쉬워요. 정답은 “"+b.quiz.o[b.quiz.an]+"”";render()}
+render();
+</script>
+</body>
+</html>
